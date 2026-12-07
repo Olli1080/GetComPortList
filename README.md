@@ -46,6 +46,32 @@ int main()
 ```
 
 
+### Identifying the devices
+
+`GetComPortList::get_serial_port_info()` returns per port what the system knows about it: USB vendor and product ID,
+serial number, the product string of the device, manufacturer and (Windows) the name in the device manager. The ports are
+not opened and nothing is sent to the devices.
+
+```
+for (const SerialPortInfo& info : GetComPortList::get_serial_port_info())
+{
+	if (info.vendor_id == 0x0403 && info.product_id == 0x6001) std::cout << info.port << " " << info.serial_number << std::endl;
+}
+```
+
+Windows and Linux. On macOS only the port names are filled. Link `setupapi`, `cfgmgr32` and `advapi32` on Windows (the
+CMake target and MSVC do it by themselves) and compile `PortIdentification.cpp` along with `GetComPortList.cpp`.
+
+### Tests and fuzzing
+
+```
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release
+powershell -File fuzz\run.ps1 -Seconds 600
+```
+
+
 ### Documentation
 
 This readme file and C++ class should be easily understandable. Please feel free to contact me
